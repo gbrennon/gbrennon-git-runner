@@ -9,6 +9,7 @@ source "$fjr_dir/lib/targets.sh"
 source "$fjr_dir/lib/api.sh"
 source "$fjr_dir/lib/github_auth.sh"
 source "$fjr_dir/lib/github_api.sh"
+source "$fjr_dir/lib/github_exec.sh"
 source "$fjr_dir/lib/register.sh"
 source "$fjr_dir/lib/list_targets.sh"
 source "$fjr_dir/lib/remove_target.sh"
@@ -28,6 +29,7 @@ declare -A FJR_COMMANDS=(
   [register-all-repos]=fjr_register_all_repos_cmd
   [list-targets]=fjr_list_targets_cmd
   [remove-target]=fjr_remove_target_cmd
+  [github]=fjr_github
 )
 
 fjr_main() {
@@ -49,6 +51,17 @@ fjr_main() {
   fi
   shift
   "$handler" "$@"
+}
+
+fjr_github() {
+  local subcommand="${1:-}"
+  shift || true
+  case "$subcommand" in
+    list) fjr_github_list "$@" ;;
+    run) fjr_github_run "$@" ;;
+    job) fjr_github_job "$@" ;;
+    *) fjr_usage_error "github requires list, run, or job" ;;
+  esac
 }
 
 fjr_main "$@"

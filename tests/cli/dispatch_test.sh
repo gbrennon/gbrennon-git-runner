@@ -25,6 +25,7 @@ test_usage_lists_commands() {
   assert_contains "$output" "daemon" "usage mentions daemon"
   assert_contains "$output" "prune" "usage mentions prune"
   assert_contains "$output" "gc" "usage mentions gc"
+  assert_contains "$output" "github" "usage mentions github"
 }
 
 test_unknown_command_fails() {

@@ -26,6 +26,17 @@ fjr_workflows() {
   printf '%s' "${FJR_WORKFLOWS:-.forgejo/workflows}"
 }
 
+fjr_github_workflows() {
+  printf '%s' "${FJR_GITHUB_WORKFLOWS:-.github/workflows}"
+}
+
+fjr_require_act() {
+  if ! command -v act >/dev/null; then
+    echo "fjr: act is not on PATH; install it first" >&2
+    return 1
+  fi
+}
+
 fjr_require_forgejo_runner() {
   if ! command -v forgejo-runner >/dev/null; then
     echo "fjr: forgejo-runner is not on PATH; install it first" >&2
@@ -34,8 +45,10 @@ fjr_require_forgejo_runner() {
 }
 
 fjr_require_workflows_dir() {
-  local workflows_dir
-  workflows_dir="$(fjr_workflows)"
+  local workflows_dir="${1:-}"
+  if [ -z "$workflows_dir" ]; then
+    workflows_dir="$(fjr_workflows)"
+  fi
   if [ ! -d "$workflows_dir" ]; then
     echo "fjr: workflows dir '$workflows_dir' not found in $(pwd)" >&2
     exit 1
@@ -50,6 +63,9 @@ Usage:
   fjr list                     List the jobs Forgejo would run
   fjr run [runner-args]        Run every workflow in the current repository
   fjr job JOB [args...]        Run a single job by id
+  fjr github list              List GitHub workflow jobs
+  fjr github run [runner-args] Run GitHub workflows locally
+  fjr github job JOB [args...] Run one GitHub job by id
   fjr register NAME [options]  Register a runner on Forgejo via the API
   fjr register-all-repos NAME [options]  Register one runner for all user repos
   fjr list-targets             List registered runner targets
