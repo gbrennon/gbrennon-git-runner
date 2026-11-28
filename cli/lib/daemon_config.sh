@@ -52,11 +52,21 @@ fjr_emit_connection() {
   fjr_emit_labels "$labels"
 }
 
+fjr_forgejo_target_names() {
+  local name content provider
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    content="$(fjr_read_target "$name")"
+    provider="$(fjr_target_field "$content" provider)"
+    [ "$provider" != "github" ] && printf '%s\n' "$name"
+  done < <(fjr_list_targets)
+}
+
 fjr_generate_daemon_config() {
   local names
-  names="$(fjr_list_targets)"
+  names="$(fjr_forgejo_target_names)"
   if [ -z "$names" ]; then
-    echo "fjr: no targets registered. Run 'fjr register' first." >&2
+    echo "fjr: no Forgejo targets registered. Run 'fjr register' first." >&2
     return 1
   fi
 
