@@ -149,6 +149,29 @@ fjr_register() {
 }
 
 fjr_register_all_repos_cmd() {
+  if [ "${1:-}" = "github" ]; then
+    shift
+    local group="${1:-}"
+    [ -n "$group" ] || { echo "fjr register-all-repos github: missing target name" >&2; return 1; }
+    shift
+    declare -A github_opts=()
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --token|--name|--labels)
+          github_opts["${1#--}"]="${2:-}"; shift 2 ;;
+        --token=*) github_opts[token]="${1#--token=}"; shift ;;
+        --name=*) github_opts[name]="${1#--name=}"; shift ;;
+        --labels=*) github_opts[labels]="${1#--labels=}"; shift ;;
+        *) echo "fjr register-all-repos github: unknown option: $1" >&2; return 1 ;;
+      esac
+    done
+    local github_token
+    github_token="$(fjr_github_token "${github_opts[token]:-}")" || return 1
+    fjr_github_register_all_repos "$group" "${github_opts[name]:-$group}" \
+      "$github_token" "${github_opts[labels]:-}"
+    return $?
+  fi
+
   declare -A opts=()
   while [ $# -gt 0 ]; do
     case "$1" in
