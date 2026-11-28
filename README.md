@@ -109,6 +109,32 @@ The service installed by `just install-service` performs this restart before sta
 
 Without installing, run the CLI straight from the checkout with `just fjr <command>`.
 
+## Running GitHub Actions locally
+
+GitHub workflows in `.github/workflows/` can be run locally with `act` and the same
+rootless Podman setup:
+
+- `fjr github list` — list GitHub workflow jobs.
+- `fjr github run` — run GitHub workflows locally.
+- `fjr github job check` — run one GitHub job by id.
+
+Install `act` and authenticate with GitHub CLI (`gh auth login`) for OAuth-backed
+API access. An explicit `--token` or `GITHUB_TOKEN` can be used instead.
+
+Personal GitHub accounts do not have a native all-repositories runner scope. The
+account-wide registration command enumerates repositories you own and creates one
+managed runner per repository:
+
+```bash
+fjr register-all-repos github my-account \
+  --name my-machine
+
+fjr daemon
+```
+
+See [the GitHub registration guide](docs/registering-on-github.md) for permissions,
+OAuth setup, runner installation, and cleanup behavior.
+
 ## Registering runners for any Forgejo repository
 
 `fjr register` creates a runner on any Forgejo instance through the Forgejo HTTP API and

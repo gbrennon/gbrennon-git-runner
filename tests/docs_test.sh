@@ -38,6 +38,9 @@ main() {
   assert_file_exists docs/registering-on-forgejo.md "generic guide exists"
   assert_file_absent docs/registering-on-codeberg.md "codeberg-only guide removed"
   assert_file_contains docs/using-codeberg-runner.md 'fjr register' "usage guide uses register"
+  assert_file_contains README.md 'fjr github run' "README documents GitHub workflow execution"
+  assert_file_contains README.md 'register-all-repos github' "README documents GitHub registration"
+  assert_file_exists docs/registering-on-github.md "GitHub registration guide exists"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"
