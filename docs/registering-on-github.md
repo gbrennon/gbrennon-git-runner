@@ -46,6 +46,11 @@ The command creates one private target record per repository. Registration
 failures identify the affected repository and can be retried without losing
 successful registrations.
 
+While `fjr daemon` is running, GitHub repositories are rediscovered hourly by
+default. Newly created repositories are registered and started automatically.
+Set `FJR_GITHUB_SYNC_INTERVAL=0` to disable this synchronization, or use another
+`sleep` duration such as `30m`.
+
 ## Running
 
 Start the managed runners together with any Forgejo targets:

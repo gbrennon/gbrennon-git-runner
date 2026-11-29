@@ -132,8 +132,12 @@ fjr register-all-repos github my-account \
 fjr daemon
 ```
 
+The daemon rediscovers owned repositories hourly by default, so newly created
+repositories are registered automatically. Set `FJR_GITHUB_SYNC_INTERVAL=0` to
+disable this behavior.
+
 See [the GitHub registration guide](docs/registering-on-github.md) for permissions,
-OAuth setup, runner installation, and cleanup behavior.
+OAuth setup, runner installation, synchronization, and cleanup behavior.
 
 ## Registering runners for any Forgejo repository
 

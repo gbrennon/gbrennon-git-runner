@@ -41,6 +41,7 @@ main() {
   assert_file_contains README.md 'fjr github run' "README documents GitHub workflow execution"
   assert_file_contains README.md 'register-all-repos github' "README documents GitHub registration"
   assert_file_exists docs/registering-on-github.md "GitHub registration guide exists"
+  assert_file_contains docs/registering-on-github.md 'FJR_GITHUB_SYNC_INTERVAL' "GitHub guide documents repository sync"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"

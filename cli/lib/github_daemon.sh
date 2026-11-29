@@ -1,5 +1,44 @@
 #!/usr/bin/env bash
 
+fjr_github_sync_interval() {
+  printf '%s' "${FJR_GITHUB_SYNC_INTERVAL:-1h}"
+}
+
+fjr_github_sync_group() {
+  local group="$1" runner_name="$2" access_token="$3"
+  local labels="${4:-${FJR_GITHUB_LABELS:-self-hosted,linux}}"
+  local owner="${5:-}" repositories repo_json repo target registration_token content
+  if [ -z "$owner" ]; then
+    local existing
+    while IFS= read -r existing; do
+      case "$existing" in
+        "$group"--*)
+          content="$(fjr_read_target "$existing")"
+          owner="$(fjr_target_field "$content" owner)"
+          [ -n "$owner" ] && break
+          ;;
+      esac
+    done < <(fjr_github_target_names)
+  fi
+
+  repositories="$(fjr_github_owned_repositories "$access_token")" || return 1
+  while IFS= read -r repo_json; do
+    [ -n "$repo_json" ] || continue
+    repo="$(fjr_github_json_field "$repo_json" name)"
+    target="$(fjr_github_target_name "$group" "$repo")"
+    if [ -f "$(fjr_target_file "$target")" ]; then
+      continue
+    fi
+    registration_token="$(fjr_github_request_registration_token "$access_token" "$owner" "$repo")" || {
+      echo "fjr: GitHub runner registration failed for $group/$repo" >&2
+      continue
+    }
+    [ -n "$registration_token" ] || continue
+    fjr_write_target "$target" "$(fjr_github_build_target_config "$target" "$owner" "$repo" "$runner_name" "$registration_token" "$access_token" "$labels")"
+    echo "fjr: registered new GitHub target '$target'" >&2
+  done <<< "$repositories"
+}
+
 fjr_github_target_names() {
   local name content
   while IFS= read -r name; do
@@ -73,15 +112,63 @@ fjr_github_start_runner() {
   fjr_github_runner_process "$target"
 }
 
+fjr_github_groups() {
+  local name group seen=""
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    group="${name%%--*}"
+    case " $seen " in
+      *" $group "*) continue ;;
+    esac
+    printf '%s\n' "$group"
+    seen="$seen $group"
+  done < <(fjr_github_target_names)
+}
+
 fjr_github_daemon() {
   local names="$(fjr_github_target_names)"
   [ -n "$names" ] || return 0
-  local pids=() name pid
+  local pids=() name pid sync_interval
+  sync_interval="$(fjr_github_sync_interval)"
   trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done' RETURN
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     fjr_github_start_runner "$name" &
     pids+=("$!")
   done <<< "$names"
-  wait "${pids[@]}"
+
+  case "$sync_interval" in
+    ""|0|off|OFF|no|NO|never|NEVER|false|FALSE|disabled|DISABLED)
+      wait "${pids[@]}"
+      return
+      ;;
+  esac
+
+  while sleep "$sync_interval"; do
+    local group first_target content owner runner_name access_token labels
+    while IFS= read -r group; do
+      [ -n "$group" ] || continue
+      first_target="$(fjr_github_target_names | awk -v prefix="$group--" 'index($0, prefix) == 1 { print; exit }')"
+      [ -n "$first_target" ] || continue
+      content="$(fjr_read_target "$first_target")"
+      owner="$(fjr_target_field "$content" owner)"
+      runner_name="$(fjr_target_field "$content" runner_name)"
+      access_token="$(fjr_target_field "$content" access_token)"
+      labels="$(fjr_target_field "$content" labels)"
+      fjr_github_sync_group "$group" "$runner_name" "$access_token" "$labels" "$owner" || true
+    done < <(fjr_github_groups)
+
+    local current_names="$(fjr_github_target_names)"
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      case " $names " in
+        *" $name "*) ;;
+        *)
+          fjr_github_start_runner "$name" &
+          pids+=("$!")
+          names="$names $name"
+          ;;
+      esac
+    done <<< "$current_names"
+  done
 }
