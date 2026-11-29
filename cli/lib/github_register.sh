@@ -11,13 +11,39 @@ gbre_github_current_user() {
   gbre_github_api_get "$token" "$(gbre_github_endpoint user)"
 }
 
+gbre_github_repo_max_age_years() {
+  printf '%s' "${GBRE_GITHUB_REPO_MAX_AGE_YEARS:-2}"
+}
+
+gbre_github_repo_cutoff_date() {
+  if [ -n "${GBRE_GITHUB_REPO_CUTOFF_DATE:-}" ]; then
+    printf '%s' "$GBRE_GITHUB_REPO_CUTOFF_DATE"
+    return
+  fi
+  date -u -d "$(gbre_github_repo_max_age_years) years ago" +%Y-%m-%d
+}
+
+gbre_github_repo_is_recent() {
+  local created_at="${1:-}"
+  local cutoff
+  [ "$(gbre_github_repo_max_age_years)" = "0" ] && return 0
+  [ -n "$created_at" ] || return 0
+  cutoff="$(gbre_github_repo_cutoff_date)"
+  [[ "${created_at%%T*}" > "$cutoff" || "${created_at%%T*}" == "$cutoff" ]]
+}
+
 gbre_github_owned_repositories() {
   local token="$1"
-  local page=1 response count
+  local page=1 response count repo_json created_at
   while :; do
     response="$(gbre_github_api_get "$token" "$(gbre_github_endpoint repos "$page")")" || return 1
     count="$(jq 'length' <<< "$response")" || return 1
-    jq -c '.[] | {owner: .owner.login, name: .name}' <<< "$response"
+    while IFS= read -r repo_json; do
+      [ -n "$repo_json" ] || continue
+      created_at="$(gbre_github_json_field "$repo_json" created_at)"
+      gbre_github_repo_is_recent "$created_at" || continue
+      printf '%s\n' "$repo_json"
+    done < <(jq -c '.[] | {owner: .owner.login, name: .name, created_at: .created_at}' <<< "$response")
     [ "$count" -lt 100 ] && break
     page=$((page + 1))
   done

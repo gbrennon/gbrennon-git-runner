@@ -46,6 +46,10 @@ The command creates one private target record per repository. Registration
 failures identify the affected repository and can be retried without losing
 successful registrations.
 
+Only repositories created within the last two years are registered by default.
+Set `GBRE_GITHUB_REPO_MAX_AGE_YEARS` to change the age limit, or set it to `0`
+to include all repositories. The cutoff uses GitHub's `created_at` timestamp.
+
 While `gbre daemon` is running, GitHub repositories are rediscovered hourly by
 default. Newly created repositories are registered and started automatically.
 Set `GBRE_GITHUB_SYNC_INTERVAL=0` to disable this synchronization, or use another

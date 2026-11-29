@@ -42,6 +42,7 @@ main() {
   assert_file_contains README.md 'register-all-repos github' "README documents GitHub registration"
   assert_file_exists docs/registering-on-github.md "GitHub registration guide exists"
   assert_file_contains docs/registering-on-github.md 'GBRE_GITHUB_SYNC_INTERVAL' "GitHub guide documents repository sync"
+  assert_file_contains docs/registering-on-github.md 'GBRE_GITHUB_REPO_MAX_AGE_YEARS' "GitHub guide documents repository age filter"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"

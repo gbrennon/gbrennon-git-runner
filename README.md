@@ -132,9 +132,11 @@ gbre register-all-repos github my-account \
 gbre daemon
 ```
 
-The daemon rediscovers owned repositories hourly by default, so newly created
-repositories are registered automatically. Set `GBRE_GITHUB_SYNC_INTERVAL=0` to
-disable this behavior.
+The daemon registers only repositories created within the last two years by
+default, and rediscovers owned repositories hourly. Set
+`GBRE_GITHUB_REPO_MAX_AGE_YEARS` to change the cutoff, or `0` to include all
+repositories. Newly created repositories within the cutoff are registered
+automatically. Set `GBRE_GITHUB_SYNC_INTERVAL=0` to disable synchronization.
 
 See [the GitHub registration guide](docs/registering-on-github.md) for permissions,
 OAuth setup, runner installation, synchronization, and cleanup behavior.
