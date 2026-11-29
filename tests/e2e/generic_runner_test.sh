@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-gbr="$repo_root/cli/gbr"
+gbre="$repo_root/cli/gbre"
 
 if [ -z "${TEST_FORGEJO_INSTANCE:-}" ] \
   || [ -z "${TEST_FORGEJO_OWNER:-}" ] \
@@ -12,33 +12,33 @@ if [ -z "${TEST_FORGEJO_INSTANCE:-}" ] \
 fi
 
 TEST_GBR_HOME="$(mktemp -d)"
-export GBR_HOME="$TEST_GBR_HOME"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 failures=0
 
 cleanup() {
-  "$gbr" remove-target e2e-test >/dev/null 2>&1 || true
+  "$gbre" remove-target e2e-test >/dev/null 2>&1 || true
   rm -rf "$TEST_GBR_HOME"
 }
 trap cleanup EXIT
 
 test_register_lists_and_removes() {
-  "$gbr" register e2e-test \
+  "$gbre" register e2e-test \
     --instance "$TEST_FORGEJO_INSTANCE" \
     --scope repo \
     --owner "$TEST_FORGEJO_OWNER" \
     --repo "$TEST_FORGEJO_REPO" \
     --name e2e-runner \
     --token "$TEST_FORGEJO_PAT" \
-    --description "gbr e2e test" >/dev/null
+    --description "gbre e2e test" >/dev/null
 
-  case "$("$gbr" list-targets)" in
+  case "$("$gbre" list-targets)" in
     *e2e-test*) echo "PASS: registered target listed" ;;
     *) echo "FAIL: registered target not listed"; failures=$((failures + 1)) ;;
   esac
 
-  "$gbr" remove-target e2e-test >/dev/null
-  case "$("$gbr" list-targets)" in
+  "$gbre" remove-target e2e-test >/dev/null
+  case "$("$gbre" list-targets)" in
     *e2e-test*) echo "FAIL: target not removed"; failures=$((failures + 1)) ;;
     *) echo "PASS: target removed" ;;
   esac

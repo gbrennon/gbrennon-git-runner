@@ -7,7 +7,7 @@ source "$(dirname "$0")/../../cli/lib/github_api.sh"
 source "$(dirname "$0")/../../cli/lib/github_register.sh" 2>/dev/null || true
 
 TEST_GBR_HOME="$(mktemp -d)"
-export GBR_HOME="$TEST_GBR_HOME"
+export GBRE_HOME="$TEST_GBR_HOME"
 failures=0
 
 assert_contains() {
@@ -22,37 +22,37 @@ assert_equals() {
 }
 
 test_registers_each_owned_repository() {
-  gbr_github_current_user() { printf '{"login":"alice"}'; }
-  gbr_github_owned_repositories() {
+  gbre_github_current_user() { printf '{"login":"alice"}'; }
+  gbre_github_owned_repositories() {
     printf '%s\n' '{"owner":{"login":"alice"},"name":"one"}' '{"owner":{"login":"alice"},"name":"two"}'
   }
-  gbr_github_request_registration_token() {
+  gbre_github_request_registration_token() {
     printf 'registration-%s' "$3"
   }
 
-  gbr_github_register_all_repos "account" "runner" "pat" ""
+  gbre_github_register_all_repos "account" "runner" "pat" ""
 
   local first second
-  first="$(gbr_read_target account--one)"
-  second="$(gbr_read_target account--two)"
+  first="$(gbre_read_target account--one)"
+  second="$(gbre_read_target account--two)"
   assert_contains "$first" "provider: github" "first target stores GitHub provider"
   assert_contains "$first" "owner: alice" "first target stores owner"
   assert_contains "$first" "repo: one" "first target stores repository"
   assert_contains "$first" "registration_token: registration-one" "first target stores registration token"
   assert_contains "$second" "repo: two" "second target stores repository"
-  assert_equals "600" "$(stat -c '%a' "$GBR_HOME/targets/account--one.yaml")" "target is private"
+  assert_equals "600" "$(stat -c '%a' "$GBRE_HOME/targets/account--one.yaml")" "target is private"
 
-  unset -f gbr_github_current_user gbr_github_owned_repositories gbr_github_request_registration_token
+  unset -f gbre_github_current_user gbre_github_owned_repositories gbre_github_request_registration_token
 }
 
 test_partial_failure_reports_repository() {
-  gbr_github_current_user() { printf '{"login":"alice"}'; }
-  gbr_github_owned_repositories() { printf '%s\n' '{"owner":{"login":"alice"},"name":"broken"}'; }
-  gbr_github_request_registration_token() { return 1; }
+  gbre_github_current_user() { printf '{"login":"alice"}'; }
+  gbre_github_owned_repositories() { printf '%s\n' '{"owner":{"login":"alice"},"name":"broken"}'; }
+  gbre_github_request_registration_token() { return 1; }
   local output
-  output="$(gbr_github_register_all_repos account runner pat '' 2>&1 || true)"
+  output="$(gbre_github_register_all_repos account runner pat '' 2>&1 || true)"
   assert_contains "$output" "broken" "partial failure identifies repository"
-  unset -f gbr_github_current_user gbr_github_owned_repositories gbr_github_request_registration_token
+  unset -f gbre_github_current_user gbre_github_owned_repositories gbre_github_request_registration_token
 }
 
 main() {

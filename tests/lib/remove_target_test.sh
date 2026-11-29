@@ -5,14 +5,14 @@ source "$(dirname "$0")/../../cli/lib/targets.sh"
 source "$(dirname "$0")/../../cli/lib/remove_target.sh"
 
 TEST_GBR_HOME="$(mktemp -d)"
-export GBR_HOME="$TEST_GBR_HOME"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 failures=0
 
 test_removes_existing() {
-  gbr_write_target to-remove "$(printf 'name: to-remove\n')"
-  gbr_remove_target_cmd to-remove >/dev/null
-  if [ -f "$(gbr_target_file to-remove)" ]; then
+  gbre_write_target to-remove "$(printf 'name: to-remove\n')"
+  gbre_remove_target_cmd to-remove >/dev/null
+  if [ -f "$(gbre_target_file to-remove)" ]; then
     echo "FAIL: target file should be deleted"
     failures=$((failures + 1))
   else
@@ -21,7 +21,7 @@ test_removes_existing() {
 }
 
 test_missing_fails() {
-  if gbr_remove_target_cmd nonexistent >/dev/null 2>&1; then
+  if gbre_remove_target_cmd nonexistent >/dev/null 2>&1; then
     echo "FAIL: removing missing target should fail"
     failures=$((failures + 1))
   else
@@ -30,7 +30,7 @@ test_missing_fails() {
 }
 
 test_no_name_fails() {
-  if gbr_remove_target_cmd >/dev/null 2>&1; then
+  if gbre_remove_target_cmd >/dev/null 2>&1; then
     echo "FAIL: missing name should fail"
     failures=$((failures + 1))
   else

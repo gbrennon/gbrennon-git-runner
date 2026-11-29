@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-gbr_daemon_config_header() {
+gbre_daemon_config_header() {
   cat <<'YAML'
 log:
   level: info
@@ -23,7 +23,7 @@ server:
 YAML
 }
 
-gbr_emit_labels() {
+gbre_emit_labels() {
   local labels_csv="$1"
   local label
   local IFS=','
@@ -33,46 +33,46 @@ gbr_emit_labels() {
   done
 }
 
-gbr_emit_connection() {
+gbre_emit_connection() {
   local name="$1"
   local content
-  content="$(gbr_read_target "$name")"
+  content="$(gbre_read_target "$name")"
 
   local instance uuid token labels
-  instance="$(gbr_target_field "$content" instance)"
-  uuid="$(gbr_target_field "$content" uuid)"
-  token="$(gbr_target_field "$content" token)"
-  labels="$(gbr_target_field "$content" labels)"
+  instance="$(gbre_target_field "$content" instance)"
+  uuid="$(gbre_target_field "$content" uuid)"
+  token="$(gbre_target_field "$content" token)"
+  labels="$(gbre_target_field "$content" labels)"
 
   printf '    %s:\n' "$name"
   printf '      url: %s/\n' "${instance%/}"
   printf '      uuid: %s\n' "$uuid"
   printf '      token: %s\n' "$token"
   printf '      labels:\n'
-  gbr_emit_labels "$labels"
+  gbre_emit_labels "$labels"
 }
 
-gbr_forgejo_target_names() {
+gbre_forgejo_target_names() {
   local name content provider
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    content="$(gbr_read_target "$name")"
-    provider="$(gbr_target_field "$content" provider)"
+    content="$(gbre_read_target "$name")"
+    provider="$(gbre_target_field "$content" provider)"
     [ "$provider" != "github" ] && printf '%s\n' "$name"
-  done < <(gbr_list_targets)
+  done < <(gbre_list_targets)
 }
 
-gbr_generate_daemon_config() {
+gbre_generate_daemon_config() {
   local names
-  names="$(gbr_forgejo_target_names)"
+  names="$(gbre_forgejo_target_names)"
   if [ -z "$names" ]; then
-    echo "gbr: no Forgejo targets registered. Run 'gbr register' first." >&2
+    echo "gbre: no Forgejo targets registered. Run 'gbre register' first." >&2
     return 1
   fi
 
-  gbr_daemon_config_header
+  gbre_daemon_config_header
   local name
   while IFS= read -r name; do
-    gbr_emit_connection "$name"
+    gbre_emit_connection "$name"
   done <<< "$names"
 }

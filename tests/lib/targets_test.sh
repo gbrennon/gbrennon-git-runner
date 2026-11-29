@@ -7,125 +7,125 @@ source "$(dirname "$0")/../../cli/lib/targets.sh"
 
 # Test setup/teardown
 TEST_GBR_HOME="$(mktemp -d)"
-export GBR_HOME="$TEST_GBR_HOME"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 teardown() {
   rm -rf "$TEST_GBR_HOME"
 }
 
-# Test gbr_targets_dir creates directory
+# Test gbre_targets_dir creates directory
 test_gbr_targets_dir_creates_dir() {
   local dir
-  dir="$(gbr_targets_dir)"
+  dir="$(gbre_targets_dir)"
   [ -d "$dir" ] || { echo "FAIL: directory not created"; return 1; }
   [ "$dir" = "$TEST_GBR_HOME/targets" ] || { echo "FAIL: wrong path: $dir"; return 1; }
-  echo "PASS: gbr_targets_dir creates directory"
+  echo "PASS: gbre_targets_dir creates directory"
 }
 
-# Test gbr_target_file returns correct path
+# Test gbre_target_file returns correct path
 test_gbr_target_file_returns_path() {
   local file
-  file="$(gbr_target_file "my-target")"
+  file="$(gbre_target_file "my-target")"
   [ "$file" = "$TEST_GBR_HOME/targets/my-target.yaml" ] || { echo "FAIL: wrong path: $file"; return 1; }
-  echo "PASS: gbr_target_file returns correct path"
+  echo "PASS: gbre_target_file returns correct path"
 }
 
-# Test gbr_target_file fails without name
+# Test gbre_target_file fails without name
 test_gbr_target_file_fails_without_name() {
-  gbr_target_file "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_target_file fails without name"
+  gbre_target_file "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_target_file fails without name"
 }
 
-# Test gbr_write_target writes config
+# Test gbre_write_target writes config
 test_gbr_write_target_writes_config() {
   local config="instance: https://example.com
 token: secret123"
-  gbr_write_target "test-target" "$config" || { echo "FAIL: write failed"; return 1; }
+  gbre_write_target "test-target" "$config" || { echo "FAIL: write failed"; return 1; }
   local file
-  file="$(gbr_target_file "test-target")"
+  file="$(gbre_target_file "test-target")"
   [ -f "$file" ] || { echo "FAIL: file not created"; return 1; }
   local content
   content="$(cat "$file")"
   [ "$content" = "$config" ] || { echo "FAIL: content mismatch"; return 1; }
-  echo "PASS: gbr_write_target writes config"
+  echo "PASS: gbre_write_target writes config"
 }
 
-# Test gbr_write_target fails without name
+# Test gbre_write_target fails without name
 test_gbr_write_target_fails_without_name() {
-  gbr_write_target "" "config" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_write_target fails without name"
+  gbre_write_target "" "config" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_write_target fails without name"
 }
 
-# Test gbr_write_target fails without config
+# Test gbre_write_target fails without config
 test_gbr_write_target_fails_without_config() {
-  gbr_write_target "name" "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_write_target fails without config"
+  gbre_write_target "name" "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_write_target fails without config"
 }
 
-# Test gbr_read_target reads config
+# Test gbre_read_target reads config
 test_gbr_read_target_reads_config() {
   local config="instance: https://example.com
 token: secret123"
-  gbr_write_target "read-target" "$config"
+  gbre_write_target "read-target" "$config"
   local read_config
-  read_config="$(gbr_read_target "read-target")"
+  read_config="$(gbre_read_target "read-target")"
   [ "$read_config" = "$config" ] || { echo "FAIL: content mismatch"; return 1; }
-  echo "PASS: gbr_read_target reads config"
+  echo "PASS: gbre_read_target reads config"
 }
 
-# Test gbr_read_target fails for non-existent target
+# Test gbre_read_target fails for non-existent target
 test_gbr_read_target_fails_for_missing() {
-  gbr_read_target "nonexistent" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_read_target fails for non-existent target"
+  gbre_read_target "nonexistent" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_read_target fails for non-existent target"
 }
 
-# Test gbr_read_target fails without name
+# Test gbre_read_target fails without name
 test_gbr_read_target_fails_without_name() {
-  gbr_read_target "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_read_target fails without name"
+  gbre_read_target "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_read_target fails without name"
 }
 
-# Test gbr_delete_target deletes target
+# Test gbre_delete_target deletes target
 test_gbr_delete_target_deletes() {
-  gbr_write_target "delete-target" "config"
-  gbr_delete_target "delete-target" || { echo "FAIL: delete failed"; return 1; }
+  gbre_write_target "delete-target" "config"
+  gbre_delete_target "delete-target" || { echo "FAIL: delete failed"; return 1; }
   local file
-  file="$(gbr_target_file "delete-target")"
+  file="$(gbre_target_file "delete-target")"
   [ ! -f "$file" ] || { echo "FAIL: file still exists"; return 1; }
-  echo "PASS: gbr_delete_target deletes target"
+  echo "PASS: gbre_delete_target deletes target"
 }
 
-# Test gbr_delete_target fails for non-existent target
+# Test gbre_delete_target fails for non-existent target
 test_gbr_delete_target_fails_for_missing() {
-  gbr_delete_target "nonexistent" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_delete_target fails for non-existent target"
+  gbre_delete_target "nonexistent" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_delete_target fails for non-existent target"
 }
 
-# Test gbr_delete_target fails without name
+# Test gbre_delete_target fails without name
 test_gbr_delete_target_fails_without_name() {
-  gbr_delete_target "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
-  echo "PASS: gbr_delete_target fails without name"
+  gbre_delete_target "" 2>/dev/null && { echo "FAIL: should have failed"; return 1; }
+  echo "PASS: gbre_delete_target fails without name"
 }
 
-# Test gbr_list_targets empty - runs first with clean state
+# Test gbre_list_targets empty - runs first with clean state
 test_gbr_list_targets_empty() {
   local list
-  list="$(gbr_list_targets)"
+  list="$(gbre_list_targets)"
   [ -z "$list" ] || { echo "FAIL: should be empty"; return 1; }
-  echo "PASS: gbr_list_targets empty"
+  echo "PASS: gbre_list_targets empty"
 }
 
-# Test gbr_list_targets lists targets
+# Test gbre_list_targets lists targets
 test_gbr_list_targets_lists() {
-  gbr_write_target "target-a" "config-a"
-  gbr_write_target "target-b" "config-b"
-  gbr_write_target "target-c" "config-c"
+  gbre_write_target "target-a" "config-a"
+  gbre_write_target "target-b" "config-b"
+  gbre_write_target "target-c" "config-c"
   local list
-  list="$(gbr_list_targets)"
+  list="$(gbre_list_targets)"
   [ "$(echo "$list" | grep -c '^target-a$')" -eq 1 ] || { echo "FAIL: target-a missing"; return 1; }
   [ "$(echo "$list" | grep -c '^target-b$')" -eq 1 ] || { echo "FAIL: target-b missing"; return 1; }
   [ "$(echo "$list" | grep -c '^target-c$')" -eq 1 ] || { echo "FAIL: target-c missing"; return 1; }
-  echo "PASS: gbr_list_targets lists targets"
+  echo "PASS: gbre_list_targets lists targets"
 }
 
 # Run all tests

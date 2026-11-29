@@ -32,16 +32,16 @@ assert_file_absent() {
 }
 
 main() {
-  assert_file_contains README.md 'gbr register' "README documents register"
-  assert_file_contains README.md 'gbr daemon' "README documents daemon"
+  assert_file_contains README.md 'gbre register' "README documents register"
+  assert_file_contains README.md 'gbre daemon' "README documents daemon"
   assert_file_contains README.md 'registering-on-forgejo.md' "README links generic guide"
   assert_file_exists docs/registering-on-forgejo.md "generic guide exists"
   assert_file_absent docs/registering-on-codeberg.md "codeberg-only guide removed"
-  assert_file_contains docs/using-codeberg-runner.md 'gbr register' "usage guide uses register"
-  assert_file_contains README.md 'gbr github run' "README documents GitHub workflow execution"
+  assert_file_contains docs/using-codeberg-runner.md 'gbre register' "usage guide uses register"
+  assert_file_contains README.md 'gbre github run' "README documents GitHub workflow execution"
   assert_file_contains README.md 'register-all-repos github' "README documents GitHub registration"
   assert_file_exists docs/registering-on-github.md "GitHub registration guide exists"
-  assert_file_contains docs/registering-on-github.md 'GBR_GITHUB_SYNC_INTERVAL' "GitHub guide documents repository sync"
+  assert_file_contains docs/registering-on-github.md 'GBRE_GITHUB_SYNC_INTERVAL' "GitHub guide documents repository sync"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"

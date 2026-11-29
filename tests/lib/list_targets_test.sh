@@ -5,7 +5,7 @@ source "$(dirname "$0")/../../cli/lib/targets.sh"
 source "$(dirname "$0")/../../cli/lib/list_targets.sh"
 
 TEST_GBR_HOME="$(mktemp -d)"
-export GBR_HOME="$TEST_GBR_HOME"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 failures=0
 
@@ -18,18 +18,18 @@ assert_contains() {
 
 test_empty_message() {
   local output
-  output="$(gbr_list_targets_cmd)"
+  output="$(gbre_list_targets_cmd)"
   assert_contains "$output" "No targets registered" "empty registry message"
 }
 
 test_lists_targets() {
-  gbr_write_target target1 \
+  gbre_write_target target1 \
     "$(printf 'name: target1\ninstance: https://a.com\nscope: user\nowner: \nrepo: \nrunner_name: r1\n')"
-  gbr_write_target target2 \
+  gbre_write_target target2 \
     "$(printf 'name: target2\ninstance: https://b.org\nscope: org\nowner: myorg\nrepo: \nrunner_name: r2\n')"
 
   local output
-  output="$(gbr_list_targets_cmd)"
+  output="$(gbre_list_targets_cmd)"
   assert_contains "$output" "target1" "target1 listed"
   assert_contains "$output" "target2" "target2 listed"
   assert_contains "$output" "https://a.com" "instance1 listed"

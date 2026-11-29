@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-gbr_github_token() {
+gbre_github_token() {
   local explicit="${1:-}"
   if [ -n "$explicit" ]; then
     printf '%s' "$explicit"
@@ -14,10 +14,10 @@ gbr_github_token() {
     gh auth token 2>/dev/null
     return $?
   fi
-  echo "gbr: GitHub authentication required; pass --token, set GITHUB_TOKEN, or run 'gh auth login'" >&2
+  echo "gbre: GitHub authentication required; pass --token, set GITHUB_TOKEN, or run 'gh auth login'" >&2
   return 1
 }
 
-gbr_github_auth_header() {
+gbre_github_auth_header() {
   printf 'Authorization: Bearer %s' "$1"
 }

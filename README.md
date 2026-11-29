@@ -19,7 +19,7 @@ edit-run-inspect cycle before pushing.
 
 ## Status
 
-Working. The `gbr` CLI runs workflows locally and registers/serves runners for any
+Working. The `gbre` CLI runs workflows locally and registers/serves runners for any
 Forgejo instance and scope (user, organization, repository, or admin).
 
 ## Running workflows locally
@@ -64,35 +64,35 @@ DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock \
 - `--container-daemon-socket -` disables mounting the host docker socket into the job
   container, which is required on a podman-only host with no `/var/run/docker.sock`.
 
-## Installing the gbr CLI
+## Installing the gbre CLI
 
 The `just` recipes are for development inside a checkout. Install the same
-commands once as the `gbr` CLI to use them from any repository:
+commands once as the `gbre` CLI to use them from any repository:
 
-- `just install` — copy the CLI to `~/.local/share/gbr` and link `gbr` into
+- `just install` — copy the CLI to `~/.local/share/gbre` and link `gbre` into
   `~/.local/bin`.
 - `bash scripts/install.sh` — the same install without `just`.
 
-The install is idempotent; a foreign file already at `~/.local/bin/gbr` is moved
-to `gbr.bak`. Override the targets with `GBR_HOME` and `GBR_BIN_DIR`.
+The install is idempotent; a foreign file already at `~/.local/bin/gbre` is moved
+to `gbre.bak`. Override the targets with `GBRE_HOME` and `GBRE_BIN_DIR`.
 
 From any repository checkout:
 
-- `gbr list` — list the jobs Forgejo would run.
-- `gbr run` — run every workflow; extra `forgejo-runner` flags pass through.
-- `gbr job check` — run a single job by its id.
-- `gbr register NAME [options]` — create a runner on any Forgejo instance via its API.
-- `gbr list-targets` — show every registered runner target.
-- `gbr remove-target NAME` — delete a registered runner target.
-- `gbr daemon` — run one runner process that serves every registered target.
-- `gbr prune [--all] [--volumes]` — manually reclaim podman disk space so rootless
+- `gbre list` — list the jobs Forgejo would run.
+- `gbre run` — run every workflow; extra `forgejo-runner` flags pass through.
+- `gbre job check` — run a single job by its id.
+- `gbre register NAME [options]` — create a runner on any Forgejo instance via its API.
+- `gbre list-targets` — show every registered runner target.
+- `gbre remove-target NAME` — delete a registered runner target.
+- `gbre daemon` — run one runner process that serves every registered target.
+- `gbre prune [--all] [--volumes]` — manually reclaim podman disk space so rootless
   storage does not hit its quota.
-- `gbr gc [options]` — periodic garbage collection: prune stopped containers,
+- `gbre gc [options]` — periodic garbage collection: prune stopped containers,
   unused images/volumes/networks older than `--keep` (default 72h), clear build
   cache, and remove stale `~/.cache/act` entries. Never touches running
-  containers or what they use. `gbr daemon` also runs `gbr gc` in-process every
-  `GBR_GC_INTERVAL` (default 1h; `0` disables), and `just install-service`
-  schedules `gbr gc` hourly via a `gbr-prune.timer` systemd user unit — either
+  containers or what they use. `gbre daemon` also runs `gbre gc` in-process every
+  `GBRE_GC_INTERVAL` (default 1h; `0` disables), and `just install-service`
+  schedules `gbre gc` hourly via a `gbre-prune.timer` systemd user unit — either
   layer alone keeps the quota from filling.
 
 ### `attempt to write a readonly database`
@@ -105,18 +105,18 @@ systemctl --user restart podman.service
 ```
 
 The service installed by `just install-service` performs this restart before starting
-`gbr`.
+`gbre`.
 
-Without installing, run the CLI straight from the checkout with `just gbr <command>`.
+Without installing, run the CLI straight from the checkout with `just gbre <command>`.
 
 ## Running GitHub Actions locally
 
 GitHub workflows in `.github/workflows/` can be run locally with `act` and the same
 rootless Podman setup:
 
-- `gbr github list` — list GitHub workflow jobs.
-- `gbr github run` — run GitHub workflows locally.
-- `gbr github job check` — run one GitHub job by id.
+- `gbre github list` — list GitHub workflow jobs.
+- `gbre github run` — run GitHub workflows locally.
+- `gbre github job check` — run one GitHub job by id.
 
 Install `act` and authenticate with GitHub CLI (`gh auth login`) for OAuth-backed
 API access. An explicit `--token` or `GITHUB_TOKEN` can be used instead.
@@ -126,14 +126,14 @@ account-wide registration command enumerates repositories you own and creates on
 managed runner per repository:
 
 ```bash
-gbr register-all-repos github my-account \
+gbre register-all-repos github my-account \
   --name my-machine
 
-gbr daemon
+gbre daemon
 ```
 
 The daemon rediscovers owned repositories hourly by default, so newly created
-repositories are registered automatically. Set `GBR_GITHUB_SYNC_INTERVAL=0` to
+repositories are registered automatically. Set `GBRE_GITHUB_SYNC_INTERVAL=0` to
 disable this behavior.
 
 See [the GitHub registration guide](docs/registering-on-github.md) for permissions,
@@ -141,8 +141,8 @@ OAuth setup, runner installation, synchronization, and cleanup behavior.
 
 ## Registering runners for any Forgejo repository
 
-`gbr register` creates a runner on any Forgejo instance through the Forgejo HTTP API and
-stores its `uuid` and `token` in a per-target file under `~/.local/share/gbr/targets/`.
+`gbre register` creates a runner on any Forgejo instance through the Forgejo HTTP API and
+stores its `uuid` and `token` in a per-target file under `~/.local/share/gbre/targets/`.
 The scope decides which jobs the runner receives:
 
 - `--scope user` — every repository owned by the token's user.
@@ -150,7 +150,7 @@ The scope decides which jobs the runner receives:
 - `--scope repo --owner OWNER --repo REPO` — a single repository.
 - `--scope admin` — every repository on the instance (admin token required).
 
-Use `gbr register-all-repos NAME` when one runner should serve every repository owned by
+Use `gbre register-all-repos NAME` when one runner should serve every repository owned by
 the authenticated user without specifying an owner or repository. See the
 [Forgejo registration guide](docs/registering-on-forgejo.md) for the account-wide flow,
 token requirements, and scope details.
@@ -158,12 +158,12 @@ token requirements, and scope details.
 Register one or more targets, then run a single daemon for all of them:
 
 ```bash
-gbr register codeberg-app \
+gbre register codeberg-app \
   --instance https://codeberg.org \
   --scope repo --owner myuser --repo myapp \
   --name my-machine --token <forgejo-pat-with-write:actions>
 
-gbr daemon
+gbre daemon
 ```
 
 The daemon generates a combined `forgejo-runner` config with one `server.connections`
