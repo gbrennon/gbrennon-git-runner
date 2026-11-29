@@ -28,6 +28,8 @@ test_github_run_uses_podman_and_image() {
   assert_contains "$output" "--workflows .github/workflows" "GitHub run uses workflow directory"
   assert_contains "$output" "--container-daemon-socket -" "GitHub run disables daemon socket mount"
   assert_contains "$output" "-P ubuntu-latest=" "GitHub run passes image platform mapping"
+  assert_contains "$output" "-P self-hosted=" "GitHub run maps self-hosted workflows locally"
+  assert_contains "$output" "-P linux=" "GitHub run maps Linux workflows locally"
   assert_contains "$output" "--dryrun" "GitHub run forwards arguments"
   unset -f act
 }
