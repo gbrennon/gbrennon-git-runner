@@ -32,7 +32,7 @@ test_explicit_token_wins() {
   GITHUB_TOKEN=environment-token
   gh() { printf 'oauth-token\n'; }
   local token
-  token="$(fjr_github_token explicit-token)"
+  token="$(gbr_github_token explicit-token)"
   assert_equals "explicit-token" "$token" "explicit token wins"
   unset -f gh
   unset GITHUB_TOKEN
@@ -42,7 +42,7 @@ test_environment_token_is_second_choice() {
   GITHUB_TOKEN=environment-token
   gh() { printf 'oauth-token\n'; }
   local token
-  token="$(fjr_github_token)"
+  token="$(gbr_github_token)"
   assert_equals "environment-token" "$token" "environment token is second choice"
   unset -f gh
   unset GITHUB_TOKEN
@@ -52,7 +52,7 @@ test_gh_token_is_oauth_fallback() {
   unset GITHUB_TOKEN
   gh() { [ "$1" = auth ] && [ "$2" = token ] && printf 'oauth-token\n'; }
   local token
-  token="$(fjr_github_token)"
+  token="$(gbr_github_token)"
   assert_equals "oauth-token" "$token" "gh OAuth token is fallback"
   unset -f gh
 }
@@ -60,25 +60,25 @@ test_gh_token_is_oauth_fallback() {
 test_github_endpoints() {
   assert_equals \
     "https://api.github.com/user" \
-    "$(fjr_github_endpoint user)" \
+    "$(gbr_github_endpoint user)" \
     "current user endpoint"
   assert_equals \
     "https://api.github.com/user/repos?affiliation=owner&per_page=100&page=2" \
-    "$(fjr_github_endpoint repos 2)" \
+    "$(gbr_github_endpoint repos 2)" \
     "owned repositories endpoint"
   assert_equals \
     "https://api.github.com/repos/acme/widget/actions/runners/registration-token" \
-    "$(fjr_github_endpoint registration-token acme widget)" \
+    "$(gbr_github_endpoint registration-token acme widget)" \
     "registration token endpoint"
   assert_equals \
     "https://api.github.com/repos/acme/widget/actions/runners/remove-token" \
-    "$(fjr_github_endpoint remove-token acme widget)" \
+    "$(gbr_github_endpoint remove-token acme widget)" \
     "remove token endpoint"
 }
 
 test_auth_header_does_not_echo_token() {
   local output
-  output="$(fjr_github_auth_header 'secret-token')"
+  output="$(gbr_github_auth_header 'secret-token')"
   assert_equals "Authorization: Bearer secret-token" "$output" "auth header format"
 }
 

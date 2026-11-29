@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-fjr_daemon_config_header() {
+gbr_daemon_config_header() {
   cat <<'YAML'
 log:
   level: info
@@ -23,7 +23,7 @@ server:
 YAML
 }
 
-fjr_emit_labels() {
+gbr_emit_labels() {
   local labels_csv="$1"
   local label
   local IFS=','
@@ -33,46 +33,46 @@ fjr_emit_labels() {
   done
 }
 
-fjr_emit_connection() {
+gbr_emit_connection() {
   local name="$1"
   local content
-  content="$(fjr_read_target "$name")"
+  content="$(gbr_read_target "$name")"
 
   local instance uuid token labels
-  instance="$(fjr_target_field "$content" instance)"
-  uuid="$(fjr_target_field "$content" uuid)"
-  token="$(fjr_target_field "$content" token)"
-  labels="$(fjr_target_field "$content" labels)"
+  instance="$(gbr_target_field "$content" instance)"
+  uuid="$(gbr_target_field "$content" uuid)"
+  token="$(gbr_target_field "$content" token)"
+  labels="$(gbr_target_field "$content" labels)"
 
   printf '    %s:\n' "$name"
   printf '      url: %s/\n' "${instance%/}"
   printf '      uuid: %s\n' "$uuid"
   printf '      token: %s\n' "$token"
   printf '      labels:\n'
-  fjr_emit_labels "$labels"
+  gbr_emit_labels "$labels"
 }
 
-fjr_forgejo_target_names() {
+gbr_forgejo_target_names() {
   local name content provider
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    content="$(fjr_read_target "$name")"
-    provider="$(fjr_target_field "$content" provider)"
+    content="$(gbr_read_target "$name")"
+    provider="$(gbr_target_field "$content" provider)"
     [ "$provider" != "github" ] && printf '%s\n' "$name"
-  done < <(fjr_list_targets)
+  done < <(gbr_list_targets)
 }
 
-fjr_generate_daemon_config() {
+gbr_generate_daemon_config() {
   local names
-  names="$(fjr_forgejo_target_names)"
+  names="$(gbr_forgejo_target_names)"
   if [ -z "$names" ]; then
-    echo "fjr: no Forgejo targets registered. Run 'fjr register' first." >&2
+    echo "gbr: no Forgejo targets registered. Run 'gbr register' first." >&2
     return 1
   fi
 
-  fjr_daemon_config_header
+  gbr_daemon_config_header
   local name
   while IFS= read -r name; do
-    fjr_emit_connection "$name"
+    gbr_emit_connection "$name"
   done <<< "$names"
 }

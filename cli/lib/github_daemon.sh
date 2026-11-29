@@ -1,77 +1,77 @@
 #!/usr/bin/env bash
 
-fjr_github_sync_interval() {
-  printf '%s' "${FJR_GITHUB_SYNC_INTERVAL:-1h}"
+gbr_github_sync_interval() {
+  printf '%s' "${GBR_GITHUB_SYNC_INTERVAL:-1h}"
 }
 
-fjr_github_sync_group() {
+gbr_github_sync_group() {
   local group="$1" runner_name="$2" access_token="$3"
-  local labels="${4:-${FJR_GITHUB_LABELS:-self-hosted,linux}}"
+  local labels="${4:-${GBR_GITHUB_LABELS:-self-hosted,linux}}"
   local owner="${5:-}" repositories repo_json repo target registration_token content
   if [ -z "$owner" ]; then
     local existing
     while IFS= read -r existing; do
       case "$existing" in
         "$group"--*)
-          content="$(fjr_read_target "$existing")"
-          owner="$(fjr_target_field "$content" owner)"
+          content="$(gbr_read_target "$existing")"
+          owner="$(gbr_target_field "$content" owner)"
           [ -n "$owner" ] && break
           ;;
       esac
-    done < <(fjr_github_target_names)
+    done < <(gbr_github_target_names)
   fi
 
-  repositories="$(fjr_github_owned_repositories "$access_token")" || return 1
+  repositories="$(gbr_github_owned_repositories "$access_token")" || return 1
   while IFS= read -r repo_json; do
     [ -n "$repo_json" ] || continue
-    repo="$(fjr_github_json_field "$repo_json" name)"
-    target="$(fjr_github_target_name "$group" "$repo")"
-    if [ -f "$(fjr_target_file "$target")" ]; then
+    repo="$(gbr_github_json_field "$repo_json" name)"
+    target="$(gbr_github_target_name "$group" "$repo")"
+    if [ -f "$(gbr_target_file "$target")" ]; then
       continue
     fi
-    registration_token="$(fjr_github_request_registration_token "$access_token" "$owner" "$repo")" || {
-      echo "fjr: GitHub runner registration failed for $group/$repo" >&2
+    registration_token="$(gbr_github_request_registration_token "$access_token" "$owner" "$repo")" || {
+      echo "gbr: GitHub runner registration failed for $group/$repo" >&2
       continue
     }
     [ -n "$registration_token" ] || continue
-    fjr_write_target "$target" "$(fjr_github_build_target_config "$target" "$owner" "$repo" "$runner_name" "$registration_token" "$access_token" "$labels")"
-    echo "fjr: registered new GitHub target '$target'" >&2
+    gbr_write_target "$target" "$(gbr_github_build_target_config "$target" "$owner" "$repo" "$runner_name" "$registration_token" "$access_token" "$labels")"
+    echo "gbr: registered new GitHub target '$target'" >&2
   done <<< "$repositories"
 }
 
-fjr_github_target_names() {
+gbr_github_target_names() {
   local name content
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    content="$(fjr_read_target "$name")"
-    [ "$(fjr_target_field "$content" provider)" = "github" ] && printf '%s\n' "$name"
-  done < <(fjr_list_targets)
+    content="$(gbr_read_target "$name")"
+    [ "$(gbr_target_field "$content" provider)" = "github" ] && printf '%s\n' "$name"
+  done < <(gbr_list_targets)
 }
 
-fjr_github_runner_dir() {
-  printf '%s/github-runners/%s' "$(fjr_home)" "$1"
+gbr_github_runner_dir() {
+  printf '%s/github-runners/%s' "$(gbr_home)" "$1"
 }
 
-fjr_github_runner_arch() {
+gbr_github_runner_arch() {
   case "$(uname -m)" in
     x86_64) printf 'x64' ;;
     aarch64|arm64) printf 'arm64' ;;
     armv7l) printf 'arm' ;;
-    *) echo "fjr: unsupported GitHub runner architecture '$(uname -m)'" >&2; return 1 ;;
+    *) echo "gbr: unsupported GitHub runner architecture '$(uname -m)'" >&2; return 1 ;;
   esac
 }
 
-fjr_github_install_runner() {
+gbr_github_install_runner() {
   local target="$1"
   local runner_dir release_json download_url
-  runner_dir="$(fjr_github_runner_dir "$target")"
+  runner_dir="$(gbr_github_runner_dir "$target")"
   mkdir -p "$runner_dir"
   release_json="$(curl -fsSL -H 'Accept: application/vnd.github+json' \
     https://api.github.com/repos/actions/runner/releases/latest)" || return 1
-  download_url="$(jq -r --arg arch "$(fjr_github_runner_arch)" \
+  download_url="$(jq -r --arg arch "$(gbr_github_runner_arch)" \
     '.assets[] | select(.name | test("actions-runner-linux-" + $arch + "\\.tar\\.gz$")) | .browser_download_url' \
     <<< "$release_json" | head -n1)"
-  [ -n "$download_url" ] || { echo "fjr: no GitHub runner release for this architecture" >&2; return 1; }
+  [ -n "$download_url" ] || { echo "gbr: no GitHub runner release for this architecture" >&2; return 1; }
   local archive
   archive="$(mktemp)"
   curl -fsSL "$download_url" -o "$archive" || { rm -f "$archive"; return 1; }
@@ -79,18 +79,18 @@ fjr_github_install_runner() {
   rm -f "$archive"
 }
 
-fjr_github_prepare_runner() {
+gbr_github_prepare_runner() {
   local target="$1"
   local content runner_dir owner repo runner_name registration_token labels
-  content="$(fjr_read_target "$target")"
-  runner_dir="$(fjr_github_runner_dir "$target")"
-  owner="$(fjr_target_field "$content" owner)"
-  repo="$(fjr_target_field "$content" repo)"
-  runner_name="$(fjr_target_field "$content" runner_name)"
-  registration_token="$(fjr_target_field "$content" registration_token)"
-  labels="$(fjr_target_field "$content" labels)"
+  content="$(gbr_read_target "$target")"
+  runner_dir="$(gbr_github_runner_dir "$target")"
+  owner="$(gbr_target_field "$content" owner)"
+  repo="$(gbr_target_field "$content" repo)"
+  runner_name="$(gbr_target_field "$content" runner_name)"
+  registration_token="$(gbr_target_field "$content" registration_token)"
+  labels="$(gbr_target_field "$content" labels)"
 
-  [ -x "$runner_dir/run.sh" ] || fjr_github_install_runner "$target" || return 1
+  [ -x "$runner_dir/run.sh" ] || gbr_github_install_runner "$target" || return 1
   if [ ! -f "$runner_dir/.runner" ]; then
     (cd "$runner_dir" && ./config.sh --unattended \
       --url "https://github.com/$owner/$repo" \
@@ -101,18 +101,18 @@ fjr_github_prepare_runner() {
   fi
 }
 
-fjr_github_runner_process() {
+gbr_github_runner_process() {
   local target="$1"
-  (cd "$(fjr_github_runner_dir "$target")" && ./run.sh)
+  (cd "$(gbr_github_runner_dir "$target")" && ./run.sh)
 }
 
-fjr_github_start_runner() {
+gbr_github_start_runner() {
   local target="$1"
-  fjr_github_prepare_runner "$target" || return 1
-  fjr_github_runner_process "$target"
+  gbr_github_prepare_runner "$target" || return 1
+  gbr_github_runner_process "$target"
 }
 
-fjr_github_groups() {
+gbr_github_groups() {
   local name group seen=""
   while IFS= read -r name; do
     [ -n "$name" ] || continue
@@ -122,18 +122,18 @@ fjr_github_groups() {
     esac
     printf '%s\n' "$group"
     seen="$seen $group"
-  done < <(fjr_github_target_names)
+  done < <(gbr_github_target_names)
 }
 
-fjr_github_daemon() {
-  local names="$(fjr_github_target_names)"
+gbr_github_daemon() {
+  local names="$(gbr_github_target_names)"
   [ -n "$names" ] || return 0
   local pids=() name pid sync_interval
-  sync_interval="$(fjr_github_sync_interval)"
+  sync_interval="$(gbr_github_sync_interval)"
   trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done' RETURN
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    fjr_github_start_runner "$name" &
+    gbr_github_start_runner "$name" &
     pids+=("$!")
   done <<< "$names"
 
@@ -148,23 +148,23 @@ fjr_github_daemon() {
     local group first_target content owner runner_name access_token labels
     while IFS= read -r group; do
       [ -n "$group" ] || continue
-      first_target="$(fjr_github_target_names | awk -v prefix="$group--" 'index($0, prefix) == 1 { print; exit }')"
+      first_target="$(gbr_github_target_names | awk -v prefix="$group--" 'index($0, prefix) == 1 { print; exit }')"
       [ -n "$first_target" ] || continue
-      content="$(fjr_read_target "$first_target")"
-      owner="$(fjr_target_field "$content" owner)"
-      runner_name="$(fjr_target_field "$content" runner_name)"
-      access_token="$(fjr_target_field "$content" access_token)"
-      labels="$(fjr_target_field "$content" labels)"
-      fjr_github_sync_group "$group" "$runner_name" "$access_token" "$labels" "$owner" || true
-    done < <(fjr_github_groups)
+      content="$(gbr_read_target "$first_target")"
+      owner="$(gbr_target_field "$content" owner)"
+      runner_name="$(gbr_target_field "$content" runner_name)"
+      access_token="$(gbr_target_field "$content" access_token)"
+      labels="$(gbr_target_field "$content" labels)"
+      gbr_github_sync_group "$group" "$runner_name" "$access_token" "$labels" "$owner" || true
+    done < <(gbr_github_groups)
 
-    local current_names="$(fjr_github_target_names)"
+    local current_names="$(gbr_github_target_names)"
     while IFS= read -r name; do
       [ -n "$name" ] || continue
       case " $names " in
         *" $name "*) ;;
         *)
-          fjr_github_start_runner "$name" &
+          gbr_github_start_runner "$name" &
           pids+=("$!")
           names="$names $name"
           ;;

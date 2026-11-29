@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
-fjr_github_api_base() {
-  printf '%s' "${FJR_GITHUB_API:-https://api.github.com}"
+gbr_github_api_base() {
+  printf '%s' "${GBR_GITHUB_API:-https://api.github.com}"
 }
 
-fjr_github_endpoint() {
+gbr_github_endpoint() {
   local resource="$1"
   local owner="${2:-}"
   local repo="${3:-}"
   local page="${2:-1}"
   local base
-  base="$(fjr_github_api_base)"
+  base="$(gbr_github_api_base)"
 
   case "$resource" in
     user)
@@ -26,28 +26,28 @@ fjr_github_endpoint() {
       printf '%s/repos/%s/%s/actions/runners/remove-token' "$base" "$owner" "$repo"
       ;;
     *)
-      echo "fjr: unknown GitHub API resource '$resource'" >&2
+      echo "gbr: unknown GitHub API resource '$resource'" >&2
       return 1
       ;;
   esac
 }
 
-fjr_github_api_get() {
+gbr_github_api_get() {
   local token="$1"
   local endpoint="$2"
   curl -sS \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
-    -H "$(fjr_github_auth_header "$token")" \
+    -H "$(gbr_github_auth_header "$token")" \
     "$endpoint"
 }
 
-fjr_github_api_post() {
+gbr_github_api_post() {
   local token="$1"
   local endpoint="$2"
   curl -sS -X POST \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
-    -H "$(fjr_github_auth_header "$token")" \
+    -H "$(gbr_github_auth_header "$token")" \
     "$endpoint"
 }

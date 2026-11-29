@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+gbr_dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+source "$gbr_dir/lib/common.sh"
+source "$gbr_dir/lib/exec.sh"
+source "$gbr_dir/lib/targets.sh"
+source "$gbr_dir/lib/api.sh"
+source "$gbr_dir/lib/github_auth.sh"
+source "$gbr_dir/lib/github_api.sh"
+source "$gbr_dir/lib/github_exec.sh"
+source "$gbr_dir/lib/github_register.sh"
+source "$gbr_dir/lib/github_daemon.sh"
+source "$gbr_dir/lib/register.sh"
+source "$gbr_dir/lib/list_targets.sh"
+source "$gbr_dir/lib/remove_target.sh"
+source "$gbr_dir/lib/daemon_config.sh"
+source "$gbr_dir/lib/daemon.sh"
+source "$gbr_dir/lib/prune.sh"
+source "$gbr_dir/lib/gc.sh"
+
+declare -A GBR_COMMANDS=(
+  [list]=gbr_list
+  [run]=gbr_run
+  [job]=gbr_job
+  [daemon]=gbr_daemon
+  [prune]=gbr_prune
+  [gc]=gbr_gc
+  [register]=gbr_register
+  [register-all-repos]=gbr_register_all_repos_cmd
+  [list-targets]=gbr_list_targets_cmd
+  [remove-target]=gbr_remove_target_cmd
+  [github]=gbr_github
+)
+
+gbr_main() {
+  if [ "$#" -eq 0 ]; then
+    gbr_usage
+    return
+  fi
+  case "$1" in
+    help | -h | --help)
+      gbr_usage
+      return
+      ;;
+  esac
+
+  local handler="${GBR_COMMANDS[$1]:-}"
+  if [ -z "$handler" ]; then
+    gbr_usage_error "unknown command: $1"
+    return
+  fi
+  shift
+  "$handler" "$@"
+}
+
+gbr_github() {
+  local subcommand="${1:-}"
+  shift || true
+  case "$subcommand" in
+    list) gbr_github_list "$@" ;;
+    run) gbr_github_run "$@" ;;
+    job) gbr_github_job "$@" ;;
+    *) gbr_usage_error "github requires list, run, or job" ;;
+  esac
+}
+
+gbr_main "$@"

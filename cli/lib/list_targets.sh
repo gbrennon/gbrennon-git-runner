@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 
-fjr_target_field() {
+gbr_target_field() {
   local content="$1"
   local field="$2"
   printf '%s' "$content" | sed -n "s/^$field: \(.*\)$/\1/p"
 }
 
-fjr_print_target_row() {
+gbr_print_target_row() {
   local name="$1"
   local content
-  content="$(fjr_read_target "$name")"
+  content="$(gbr_read_target "$name")"
   printf '%-20s %-32s %-6s %-14s %-14s %s\n' \
     "$name" \
-    "$(fjr_target_field "$content" instance)" \
-    "$(fjr_target_field "$content" scope)" \
-    "$(fjr_target_field "$content" owner)" \
-    "$(fjr_target_field "$content" repo)" \
-    "$(fjr_target_field "$content" runner_name)"
+    "$(gbr_target_field "$content" instance)" \
+    "$(gbr_target_field "$content" scope)" \
+    "$(gbr_target_field "$content" owner)" \
+    "$(gbr_target_field "$content" repo)" \
+    "$(gbr_target_field "$content" runner_name)"
 }
 
-fjr_list_targets_cmd() {
+gbr_list_targets_cmd() {
   local names
-  names="$(fjr_list_targets)"
+  names="$(gbr_list_targets)"
   if [ -z "$names" ]; then
-    echo "No targets registered. Use 'fjr register' to add one."
+    echo "No targets registered. Use 'gbr register' to add one."
     return 0
   fi
 
@@ -31,6 +31,6 @@ fjr_list_targets_cmd() {
     NAME INSTANCE SCOPE OWNER REPO RUNNER
   local name
   while IFS= read -r name; do
-    fjr_print_target_row "$name"
+    gbr_print_target_row "$name"
   done <<< "$names"
 }

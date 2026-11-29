@@ -14,7 +14,7 @@ exit 0
 EOF
 chmod +x "$TEST_DIR/podman"
 
-export FJR_PODMAN_BIN="$TEST_DIR/podman"
+export GBR_PODMAN_BIN="$TEST_DIR/podman"
 
 failures=0
 
@@ -37,7 +37,7 @@ assert_log_absent() {
 }
 
 test_default_prunes_non_interactively() {
-  fjr_prune >/dev/null 2>&1
+  gbr_prune >/dev/null 2>&1
   assert_log_contains 'system prune' "default runs system prune"
   assert_log_contains '\-\-force' "default is non-interactive (--force)"
   assert_log_absent '\-\-all' "default does not prune all images"
@@ -45,17 +45,17 @@ test_default_prunes_non_interactively() {
 }
 
 test_all_flag() {
-  fjr_prune --all >/dev/null 2>&1
+  gbr_prune --all >/dev/null 2>&1
   assert_log_contains '\-\-all' "--all forwards to podman"
 }
 
 test_volumes_flag() {
-  fjr_prune --volumes >/dev/null 2>&1
+  gbr_prune --volumes >/dev/null 2>&1
   assert_log_contains '\-\-volumes' "--volumes forwards to podman"
 }
 
 test_unknown_option_fails() {
-  if fjr_prune --bogus >/dev/null 2>&1; then
+  if gbr_prune --bogus >/dev/null 2>&1; then
     echo "FAIL: unknown option should fail"
     failures=$((failures + 1))
   else

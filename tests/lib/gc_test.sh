@@ -16,8 +16,8 @@ exit 0
 EOF
 chmod +x "$TEST_DIR/podman"
 
-export FJR_PODMAN_BIN="$TEST_DIR/podman"
-export FJR_ACT_CACHE_DIR="$ACT_CACHE"
+export GBR_PODMAN_BIN="$TEST_DIR/podman"
+export GBR_ACT_CACHE_DIR="$ACT_CACHE"
 
 failures=0
 
@@ -44,7 +44,7 @@ assert_calls_absent() {
 
 test_default_gc_prunes_everything_with_keep() {
   reset_logs
-  fjr_gc >/dev/null 2>&1
+  gbr_gc >/dev/null 2>&1
   assert_calls_contain 'container prune --force --filter until=72h' "containers pruned with keep window"
   assert_calls_contain 'image prune --force --all --filter until=72h' "unused images pruned with keep window"
   assert_calls_contain 'volume prune --force --filter until=72h' "volumes pruned with keep window"
@@ -54,20 +54,20 @@ test_default_gc_prunes_everything_with_keep() {
 
 test_no_images_flag() {
   reset_logs
-  fjr_gc --no-images >/dev/null 2>&1
+  gbr_gc --no-images >/dev/null 2>&1
   assert_calls_absent 'image prune --force --all' "--no-images skips image pruning"
   assert_calls_contain 'container prune' "--no-images still prunes containers"
 }
 
 test_keep_override() {
   reset_logs
-  fjr_gc --keep 24h >/dev/null 2>&1
+  gbr_gc --keep 24h >/dev/null 2>&1
   assert_calls_contain 'until=24h' "--keep overrides the window"
 }
 
 test_dry_run_removes_nothing() {
   reset_logs
-  fjr_gc --dry-run >/dev/null 2>&1
+  gbr_gc --dry-run >/dev/null 2>&1
   if [ -f "$CALLS_LOG" ]; then
     echo "FAIL: --dry-run must not call podman"
     failures=$((failures + 1))
@@ -81,7 +81,7 @@ test_act_cache_ttl() {
   mkdir -p "$stale" "$fresh"
   touch -d '30 days ago' "$stale"
   reset_logs
-  fjr_gc --act-ttl 14 >/dev/null 2>&1
+  gbr_gc --act-ttl 14 >/dev/null 2>&1
   if [ -d "$stale" ]; then
     echo "FAIL: stale act cache entry should be removed"
     failures=$((failures + 1))
@@ -107,7 +107,7 @@ test_act_ttl_zero_disables() {
   mkdir -p "$stale"
   touch -d '30 days ago' "$stale"
   reset_logs
-  fjr_gc --act-ttl 0 >/dev/null 2>&1
+  gbr_gc --act-ttl 0 >/dev/null 2>&1
   if [ -d "$stale" ]; then
     echo "PASS: --act-ttl 0 keeps entries"
   else
@@ -118,7 +118,7 @@ test_act_ttl_zero_disables() {
 }
 
 test_unknown_option_fails() {
-  if fjr_gc --bogus >/dev/null 2>&1; then
+  if gbr_gc --bogus >/dev/null 2>&1; then
     echo "FAIL: unknown option should fail"
     failures=$((failures + 1))
   else
@@ -128,14 +128,14 @@ test_unknown_option_fails() {
 
 test_gc_enabled_flag() {
   for v in 0 off no never false disabled; do
-    if fjr_gc_enabled "$v"; then
+    if gbr_gc_enabled "$v"; then
       echo "FAIL: gc should be disabled for '$v'"
       failures=$((failures + 1))
     else
       echo "PASS: gc disabled for '$v'"
     fi
   done
-  if fjr_gc_enabled "1h"; then
+  if gbr_gc_enabled "1h"; then
     echo "PASS: gc enabled for interval"
   else
     echo "FAIL: gc should be enabled for interval"

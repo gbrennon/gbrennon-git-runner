@@ -15,7 +15,7 @@ assert_contains() {
 test_github_list_uses_act() {
   act() { printf '%s\n' "$*"; }
   local output
-  output="$(fjr_github_list)"
+  output="$(gbr_github_list)"
   assert_contains "$output" "--list" "GitHub list uses act list"
   assert_contains "$output" "--workflows .github/workflows" "GitHub list uses GitHub workflow directory"
   unset -f act
@@ -24,7 +24,7 @@ test_github_list_uses_act() {
 test_github_run_uses_podman_and_image() {
   act() { printf '%s\n' "$*"; }
   local output
-  output="$(fjr_github_run --dryrun)"
+  output="$(gbr_github_run --dryrun)"
   assert_contains "$output" "--workflows .github/workflows" "GitHub run uses workflow directory"
   assert_contains "$output" "--container-daemon-socket -" "GitHub run disables daemon socket mount"
   assert_contains "$output" "-P ubuntu-latest=" "GitHub run passes image platform mapping"
@@ -34,7 +34,7 @@ test_github_run_uses_podman_and_image() {
 
 test_github_job_requires_id() {
   act() { return 0; }
-  if fjr_github_job >/dev/null 2>&1; then
+  if gbr_github_job >/dev/null 2>&1; then
     echo "FAIL: GitHub job requires a job id"
     failures=$((failures + 1))
   else
