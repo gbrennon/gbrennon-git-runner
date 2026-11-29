@@ -5,8 +5,8 @@ source "$(dirname "$0")/../../cli/lib/targets.sh"
 source "$(dirname "$0")/../../cli/lib/list_targets.sh"
 source "$(dirname "$0")/../../cli/lib/daemon_config.sh"
 
-TEST_FJR_HOME="$(mktemp -d)"
-export FJR_HOME="$TEST_FJR_HOME"
+TEST_GBR_HOME="$(mktemp -d)"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 failures=0
 
@@ -18,14 +18,14 @@ assert_contains() {
 }
 
 seed_targets() {
-  fjr_write_target target1 "$(printf 'name: target1\ninstance: https://codeberg.org\nscope: repo\nowner: o1\nrepo: r1\nrunner_name: run1\ndescription: d\nuuid: uuid-1\ntoken: token-1\nlabels: codeberg-tiny:docker://img1,codeberg-small:docker://img2\n')"
-  fjr_write_target target2 "$(printf 'name: target2\ninstance: https://forgejo.example.com/\nscope: org\nowner: o2\nrepo: \nrunner_name: run2\ndescription: d\nuuid: uuid-2\ntoken: token-2\nlabels: forgejo-medium:docker://img3\n')"
+  gbre_write_target target1 "$(printf 'name: target1\ninstance: https://codeberg.org\nscope: repo\nowner: o1\nrepo: r1\nrunner_name: run1\ndescription: d\nuuid: uuid-1\ntoken: token-1\nlabels: codeberg-tiny:docker://img1,codeberg-small:docker://img2\n')"
+  gbre_write_target target2 "$(printf 'name: target2\ninstance: https://forgejo.example.com/\nscope: org\nowner: o2\nrepo: \nrunner_name: run2\ndescription: d\nuuid: uuid-2\ntoken: token-2\nlabels: forgejo-medium:docker://img3\n')"
 }
 
 test_generates_all_connections() {
   seed_targets
   local config
-  config="$(fjr_generate_daemon_config)"
+  config="$(gbre_generate_daemon_config)"
 
   assert_contains "$config" "server:" "has server section"
   assert_contains "$config" "connections:" "has connections section"
@@ -46,7 +46,7 @@ test_generates_all_connections() {
 test_empty_registry_fails() {
   local empty_home
   empty_home="$(mktemp -d)"
-  if FJR_HOME="$empty_home" fjr_generate_daemon_config >/dev/null 2>&1; then
+  if GBRE_HOME="$empty_home" gbre_generate_daemon_config >/dev/null 2>&1; then
     echo "FAIL: empty registry should fail"
     failures=$((failures + 1))
   else
@@ -58,7 +58,7 @@ test_empty_registry_fails() {
 main() {
   test_generates_all_connections
   test_empty_registry_fails
-  rm -rf "$TEST_FJR_HOME"
+  rm -rf "$TEST_GBR_HOME"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"

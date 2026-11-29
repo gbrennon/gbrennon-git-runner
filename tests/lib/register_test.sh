@@ -5,8 +5,8 @@ source "$(dirname "$0")/../../cli/lib/targets.sh"
 source "$(dirname "$0")/../../cli/lib/api.sh"
 source "$(dirname "$0")/../../cli/lib/register.sh"
 
-TEST_FJR_HOME="$(mktemp -d)"
-export FJR_HOME="$TEST_FJR_HOME"
+TEST_GBR_HOME="$(mktemp -d)"
+export GBRE_HOME="$TEST_GBR_HOME"
 
 failures=0
 
@@ -25,7 +25,7 @@ test_register_writes_target() {
     printf '{"id":42,"uuid":"test-uuid-1234","token":"test-token-5678"}'
   }
 
-  fjr_register test-target \
+  gbre_register test-target \
     --instance "https://codeberg.org" \
     --scope repo \
     --owner myorg \
@@ -35,7 +35,7 @@ test_register_writes_target() {
     --description "Test runner" >/dev/null
 
   local content
-  content="$(fjr_read_target test-target)"
+  content="$(gbre_read_target test-target)"
   assert_contains "$content" "name: test-target" "target name stored"
   assert_contains "$content" "instance: https://codeberg.org" "instance stored"
   assert_contains "$content" "scope: repo" "scope stored"
@@ -50,17 +50,17 @@ test_register_writes_target() {
 test_register_all_repos_uses_user_scope() {
   curl() {
     local url="${!#}"
-    printf '%s' "$url" > "$TEST_FJR_HOME/curl-url"
+    printf '%s' "$url" > "$TEST_GBR_HOME/curl-url"
     printf '{"id":42,"uuid":"all-repos-uuid","token":"all-repos-token"}'
   }
 
-  fjr_register_all_repos_cmd account-wide \
+  gbre_register_all_repos_cmd account-wide \
     --instance "https://codeberg.org" \
     --name ci-runner \
     --token fake-pat >/dev/null
 
   local content
-  content="$(fjr_read_target account-wide)"
+  content="$(gbre_read_target account-wide)"
   assert_contains "$content" "scope: user" "account-wide target uses user scope"
   assert_contains "$content" "owner: " "account-wide target has empty owner"
   assert_contains "$content" "repo: " "account-wide target has empty repo"
@@ -70,7 +70,7 @@ test_register_all_repos_uses_user_scope() {
   assert_contains "$content" "token: all-repos-token" "account-wide token stored"
 
   local endpoint
-  endpoint="$(cat "$TEST_FJR_HOME/curl-url")"
+  endpoint="$(cat "$TEST_GBR_HOME/curl-url")"
   assert_contains "$endpoint" "https://codeberg.org/api/v1/user/actions/runners" \
     "account-wide registration uses user endpoint"
 
@@ -80,10 +80,10 @@ test_register_all_repos_uses_user_scope() {
 test_register_all_repos_requires_required_arguments() {
   local invocation
   for invocation in \
-    "fjr_register_all_repos_cmd '' --instance https://codeberg.org --name ci-runner --token fake-pat" \
-    "fjr_register_all_repos_cmd account-wide --name ci-runner --token fake-pat" \
-    "fjr_register_all_repos_cmd account-wide --instance https://codeberg.org --token fake-pat" \
-    "fjr_register_all_repos_cmd account-wide --instance https://codeberg.org --name ci-runner"; do
+    "gbre_register_all_repos_cmd '' --instance https://codeberg.org --name ci-runner --token fake-pat" \
+    "gbre_register_all_repos_cmd account-wide --name ci-runner --token fake-pat" \
+    "gbre_register_all_repos_cmd account-wide --instance https://codeberg.org --token fake-pat" \
+    "gbre_register_all_repos_cmd account-wide --instance https://codeberg.org --name ci-runner"; do
     if eval "$invocation" >/dev/null 2>&1; then
       echo "FAIL: account-wide invocation should reject missing required argument"
       failures=$((failures + 1))
@@ -96,9 +96,9 @@ test_register_all_repos_requires_required_arguments() {
 test_register_all_repos_rejects_repository_options() {
   local invocation
   for invocation in \
-    "fjr_register_all_repos_cmd account-wide --instance https://codeberg.org --scope repo --name ci-runner --token fake-pat" \
-    "fjr_register_all_repos_cmd account-wide --instance https://codeberg.org --owner myorg --name ci-runner --token fake-pat" \
-    "fjr_register_all_repos_cmd account-wide --instance https://codeberg.org --repo myrepo --name ci-runner --token fake-pat"; do
+    "gbre_register_all_repos_cmd account-wide --instance https://codeberg.org --scope repo --name ci-runner --token fake-pat" \
+    "gbre_register_all_repos_cmd account-wide --instance https://codeberg.org --owner myorg --name ci-runner --token fake-pat" \
+    "gbre_register_all_repos_cmd account-wide --instance https://codeberg.org --repo myrepo --name ci-runner --token fake-pat"; do
     if eval "$invocation" >/dev/null 2>&1; then
       echo "FAIL: account-wide invocation should reject repository option"
       failures=$((failures + 1))
@@ -110,7 +110,7 @@ test_register_all_repos_rejects_repository_options() {
 
 
 test_register_requires_scope_owner() {
-  if fjr_register bad-target \
+  if gbre_register bad-target \
     --instance "https://codeberg.org" \
     --scope repo \
     --name ci-runner \
@@ -123,7 +123,7 @@ test_register_requires_scope_owner() {
 }
 
 test_register_missing_token_fails() {
-  if fjr_register bad-target \
+  if gbre_register bad-target \
     --instance "https://codeberg.org" \
     --scope user \
     --name ci-runner >/dev/null 2>&1; then
@@ -137,7 +137,7 @@ test_register_missing_token_fails() {
 test_register_rejects_empty_response() {
   curl() { printf '{}'; }
 
-  if fjr_register empty-target \
+  if gbre_register empty-target \
     --instance "https://codeberg.org" \
     --scope user \
     --name ci-runner \
@@ -155,7 +155,7 @@ test_register_surfaces_api_message() {
   curl() { printf '{"message":"access token does not exist","url":"x"}'; }
 
   local stderr
-  stderr="$(fjr_register bad-pat-target \
+  stderr="$(gbre_register bad-pat-target \
     --instance "https://codeberg.org" \
     --scope user \
     --name ci-runner \
@@ -176,7 +176,7 @@ main() {
   test_register_all_repos_uses_user_scope
   test_register_all_repos_requires_required_arguments
   test_register_all_repos_rejects_repository_options
-  rm -rf "$TEST_FJR_HOME"
+  rm -rf "$TEST_GBR_HOME"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"

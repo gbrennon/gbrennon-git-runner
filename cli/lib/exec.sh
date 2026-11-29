@@ -1,27 +1,27 @@
-fjr_list() {
-  fjr_require_forgejo_runner
-  fjr_require_workflows_dir
-  DOCKER_HOST="$(fjr_podman_socket)" forgejo-runner exec \
-    --workflows "$(fjr_workflows)" --list "$@"
+gbre_list() {
+  gbre_require_forgejo_runner
+  gbre_require_workflows_dir
+  DOCKER_HOST="$(gbre_podman_socket)" forgejo-runner exec \
+    --workflows "$(gbre_workflows)" --list "$@"
 }
 
-fjr_run() {
-  fjr_require_forgejo_runner
-  fjr_require_workflows_dir
-  DOCKER_HOST="$(fjr_podman_socket)" forgejo-runner exec \
-    --workflows "$(fjr_workflows)" --image "$(fjr_image)" \
+gbre_run() {
+  gbre_require_forgejo_runner
+  gbre_require_workflows_dir
+  DOCKER_HOST="$(gbre_podman_socket)" forgejo-runner exec \
+    --workflows "$(gbre_workflows)" --image "$(gbre_image)" \
     --container-daemon-socket - "$@"
 }
 
-fjr_job() {
+gbre_job() {
   if [ "$#" -lt 1 ]; then
-    fjr_usage_error "job requires a job id"
+    gbre_usage_error "job requires a job id"
   fi
   local job_id="$1"
   shift
-  fjr_require_forgejo_runner
-  fjr_require_workflows_dir
-  DOCKER_HOST="$(fjr_podman_socket)" forgejo-runner exec \
-    --workflows "$(fjr_workflows)" --image "$(fjr_image)" \
+  gbre_require_forgejo_runner
+  gbre_require_workflows_dir
+  DOCKER_HOST="$(gbre_podman_socket)" forgejo-runner exec \
+    --workflows "$(gbre_workflows)" --image "$(gbre_image)" \
     --container-daemon-socket - --job "$job_id" "$@"
 }

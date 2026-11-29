@@ -1,6 +1,6 @@
 # Using this runner with Codeberg
 
-Practical guide for serving a Codeberg repository with the `fjr` runner, running jobs on
+Practical guide for serving a Codeberg repository with the `gbre` runner, running jobs on
 this machine, and viewing workflow status. Codeberg is a hosted Forgejo instance, so the
 generic flow in [registering-on-forgejo.md](registering-on-forgejo.md) applies unchanged;
 this page covers the Codeberg-specific details.
@@ -16,7 +16,7 @@ The remote repository must contain `.forgejo/workflows/ci.yml` before any run ha
 
 ## Create a Forgejo access token
 
-`fjr register` needs a personal access token to create the runner through the API:
+`gbre register` needs a personal access token to create the runner through the API:
 
 - On Codeberg, open `User Settings -> Applications -> Access Tokens`.
 - Create a token with the `write:actions` scope for the scope you target.
@@ -29,7 +29,7 @@ From anywhere, register a target using either the account-wide or repository-sco
 When one account-wide runner is desired, the recommended path is:
 
 ```bash
-fjr register-all-repos codeberg-account \
+gbre register-all-repos codeberg-account \
   --instance https://codeberg.org \
   --name my-machine \
   --token <codeberg-pat-with-write:actions>
@@ -39,20 +39,20 @@ This serves every repository owned by the authenticated Codeberg user. Use the
 repository-scoped command below when the runner should serve only one repository.
 
 ```bash
-fjr register codeberg-app \
+gbre register codeberg-app \
   --instance https://codeberg.org \
   --scope repo --owner myuser --repo myapp \
   --name my-machine \
   --token <codeberg-pat-with-write:actions>
 ```
 
-`fjr` stores the returned `uuid` and `token` in `~/.local/share/fjr/targets/codeberg-app.yaml`
+`gbre` stores the returned `uuid` and `token` in `~/.local/share/gbre/targets/codeberg-app.yaml`
 with owner-only permissions. Keep tokens out of source files, shell history, and commits.
 
 ## Run the runner daemon
 
 ```bash
-fjr daemon
+gbre daemon
 ```
 
 The daemon connects to Codeberg with the stored credentials and uses the rootless podman
@@ -82,6 +82,6 @@ Add an Actions badge to `README.md` so pass/fail is visible at a glance. Replace
 - Repository created and Actions enabled on Codeberg.
 - `.forgejo/workflows/ci.yml` committed and pushed.
 - Forgejo access token with `write:actions` created.
-- `fjr register` run; `fjr list-targets` shows the target.
-- `fjr daemon` running in the foreground, `tmux`, or systemd.
+- `gbre register` run; `gbre list-targets` shows the target.
+- `gbre daemon` running in the foreground, `tmux`, or systemd.
 - A pushed commit or PR produced a green run in the Actions tab.

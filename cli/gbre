@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+gbre_dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+source "$gbre_dir/lib/common.sh"
+source "$gbre_dir/lib/exec.sh"
+source "$gbre_dir/lib/targets.sh"
+source "$gbre_dir/lib/api.sh"
+source "$gbre_dir/lib/github_auth.sh"
+source "$gbre_dir/lib/github_api.sh"
+source "$gbre_dir/lib/github_exec.sh"
+source "$gbre_dir/lib/github_register.sh"
+source "$gbre_dir/lib/github_daemon.sh"
+source "$gbre_dir/lib/register.sh"
+source "$gbre_dir/lib/list_targets.sh"
+source "$gbre_dir/lib/remove_target.sh"
+source "$gbre_dir/lib/daemon_config.sh"
+source "$gbre_dir/lib/daemon.sh"
+source "$gbre_dir/lib/prune.sh"
+source "$gbre_dir/lib/gc.sh"
+
+declare -A GBRE_COMMANDS=(
+  [list]=gbre_list
+  [run]=gbre_run
+  [job]=gbre_job
+  [daemon]=gbre_daemon
+  [prune]=gbre_prune
+  [gc]=gbre_gc
+  [register]=gbre_register
+  [register-all-repos]=gbre_register_all_repos_cmd
+  [list-targets]=gbre_list_targets_cmd
+  [remove-target]=gbre_remove_target_cmd
+  [github]=gbre_github
+)
+
+gbre_main() {
+  if [ "$#" -eq 0 ]; then
+    gbre_usage
+    return
+  fi
+  case "$1" in
+    help | -h | --help)
+      gbre_usage
+      return
+      ;;
+  esac
+
+  local handler="${GBRE_COMMANDS[$1]:-}"
+  if [ -z "$handler" ]; then
+    gbre_usage_error "unknown command: $1"
+    return
+  fi
+  shift
+  "$handler" "$@"
+}
+
+gbre_github() {
+  local subcommand="${1:-}"
+  shift || true
+  case "$subcommand" in
+    list) gbre_github_list "$@" ;;
+    run) gbre_github_run "$@" ;;
+    job) gbre_github_job "$@" ;;
+    *) gbre_usage_error "github requires list, run, or job" ;;
+  esac
+}
+
+gbre_main "$@"

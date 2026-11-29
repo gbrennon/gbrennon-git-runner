@@ -19,34 +19,34 @@ assert_equals() {
 
 test_user_endpoint() {
   local endpoint
-  endpoint="$(fjr_get_registration_endpoint "https://codeberg.org" "user")"
+  endpoint="$(gbre_get_registration_endpoint "https://codeberg.org" "user")"
   assert_equals "https://codeberg.org/api/v1/user/actions/runners" "$endpoint" \
     "user endpoint"
 }
 
 test_org_endpoint() {
   local endpoint
-  endpoint="$(fjr_get_registration_endpoint "https://codeberg.org" "org" "myorg")"
+  endpoint="$(gbre_get_registration_endpoint "https://codeberg.org" "org" "myorg")"
   assert_equals "https://codeberg.org/api/v1/orgs/myorg/actions/runners" "$endpoint" \
     "org endpoint"
 }
 
 test_repo_endpoint() {
   local endpoint
-  endpoint="$(fjr_get_registration_endpoint "https://codeberg.org" "repo" "myorg" "myrepo")"
+  endpoint="$(gbre_get_registration_endpoint "https://codeberg.org" "repo" "myorg" "myrepo")"
   assert_equals "https://codeberg.org/api/v1/repos/myorg/myrepo/actions/runners" "$endpoint" \
     "repo endpoint"
 }
 
 test_admin_endpoint() {
   local endpoint
-  endpoint="$(fjr_get_registration_endpoint "https://codeberg.org" "admin")"
+  endpoint="$(gbre_get_registration_endpoint "https://codeberg.org" "admin")"
   assert_equals "https://codeberg.org/api/v1/admin/actions/runners" "$endpoint" \
     "admin endpoint"
 }
 
 test_unknown_scope_fails() {
-  if fjr_get_registration_endpoint "https://codeberg.org" "bogus" >/dev/null 2>&1; then
+  if gbre_get_registration_endpoint "https://codeberg.org" "bogus" >/dev/null 2>&1; then
     echo "FAIL: unknown scope should fail"
     failures=$((failures + 1))
   else
@@ -60,7 +60,7 @@ test_register_runner_parses_response() {
   }
 
   local response
-  response="$(fjr_register_runner "https://codeberg.org" "repo" "fake-pat" \
+  response="$(gbre_register_runner "https://codeberg.org" "repo" "fake-pat" \
     "ci-runner" "desc" "myorg" "myrepo")"
 
   assert_equals '{"id":42,"uuid":"test-uuid-1234","token":"test-token-5678"}' "$response" \

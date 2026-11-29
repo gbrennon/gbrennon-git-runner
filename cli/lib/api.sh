@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-fjr_get_registration_endpoint() {
+gbre_get_registration_endpoint() {
   local instance="$1"
   local scope="$2"
 
@@ -27,7 +27,7 @@ fjr_get_registration_endpoint() {
   esac
 }
 
-fjr_register_runner() {
+gbre_register_runner() {
   local instance="$1"
   local scope="$2"
   local pat="$3"
@@ -37,7 +37,7 @@ fjr_register_runner() {
   local repo="${7:-}"
 
   local endpoint
-  endpoint="$(fjr_get_registration_endpoint "$instance" "$scope" "$owner" "$repo")" || return 1
+  endpoint="$(gbre_get_registration_endpoint "$instance" "$scope" "$owner" "$repo")" || return 1
 
   local json_payload
   json_payload=$(printf '{"name":"%s","description":"%s"}' "$runner_name" "$description")
