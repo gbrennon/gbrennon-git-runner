@@ -36,8 +36,8 @@ gbre register codeberg-app \
 ```
 
 `gbre register` calls the matching Forgejo API endpoint, receives the runner `uuid` and
-`token`, and writes them to `~/.local/share/gbre/targets/<name>.yaml` with `600`
-permissions. The PAT is used only for this request and is never stored.
+`token`, and writes them to `${GBRE_HOME:-~/.config/gbre}/targets/<name>.yaml`
+with `600` permissions. The PAT is used only for this request and is never stored.
 
 Repeat `gbre register` for every instance, organization, or repository you want to serve.
 

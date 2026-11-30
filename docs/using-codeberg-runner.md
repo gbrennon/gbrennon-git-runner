@@ -46,7 +46,8 @@ gbre register codeberg-app \
   --token <codeberg-pat-with-write:actions>
 ```
 
-`gbre` stores the returned `uuid` and `token` in `~/.local/share/gbre/targets/codeberg-app.yaml`
+`gbre` stores the returned `uuid` and `token` in
+`${GBRE_HOME:-~/.config/gbre}/targets/codeberg-app.yaml`
 with owner-only permissions. Keep tokens out of source files, shell history, and commits.
 
 ## Run the runner daemon
