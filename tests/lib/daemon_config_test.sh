@@ -43,6 +43,20 @@ test_generates_all_connections() {
   assert_contains "$config" 'docker_host: "-"' "podman docker_host disabled"
 }
 
+test_github_only_registry_has_no_forgejo_names() {
+  gbre_write_target github-target $'name: github-target\nprovider: github\nowner: alice\nrepo: one\n'
+  local forgejo_names
+  if ! forgejo_names="$(gbre_forgejo_target_names)"; then
+    echo "FAIL: GitHub-only target registry should be inspectable"
+    failures=$((failures + 1))
+    return
+  fi
+  case "$forgejo_names" in
+    "") echo "PASS: GitHub-only registry has no Forgejo targets" ;;
+    *) echo "FAIL: GitHub target leaked into Forgejo target list"; failures=$((failures + 1)) ;;
+  esac
+}
+
 test_empty_registry_fails() {
   local empty_home
   empty_home="$(mktemp -d)"
@@ -57,6 +71,8 @@ test_empty_registry_fails() {
 
 main() {
   test_generates_all_connections
+  rm -rf "$TEST_GBR_HOME" && TEST_GBR_HOME="$(mktemp -d)" && export GBRE_HOME="$TEST_GBR_HOME"
+  test_github_only_registry_has_no_forgejo_names
   test_empty_registry_fails
   rm -rf "$TEST_GBR_HOME"
 
