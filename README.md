@@ -80,8 +80,12 @@ From any repository checkout:
 
 - `gbre list` — list the jobs Forgejo would run.
 - `gbre run` — run every workflow; extra `forgejo-runner` flags pass through.
-- `gbre job check` — run a single job by its id.
+- `gbre job JOB` — run a single Forgejo job by its id.
+- `gbre github list|run|job JOB` — list or run GitHub workflows with `act`.
 - `gbre register NAME [options]` — create a runner on any Forgejo instance via its API.
+- `gbre register-all-repos NAME [options]` — register an account-wide Forgejo target.
+- `gbre register-all-repos github GROUP [options]` — register one target per owned
+  GitHub repository.
 - `gbre list-targets` — show every registered runner target.
 - `gbre remove-target NAME` — delete a registered runner target.
 - `gbre daemon` — run one runner process that serves every registered target.
@@ -94,6 +98,9 @@ From any repository checkout:
   `GBRE_GC_INTERVAL` (default 1h; `0` disables), and `just install-service`
   schedules `gbre gc` hourly via a `gbre-prune.timer` systemd user unit — either
   layer alone keeps the quota from filling.
+
+See the complete [CLI reference](docs/cli-reference.md) for options, environment
+variables, storage locations, and service helpers.
 
 ### `attempt to write a readonly database`
 
@@ -116,7 +123,7 @@ rootless Podman setup:
 
 - `gbre github list` — list GitHub workflow jobs.
 - `gbre github run` — run GitHub workflows locally.
-- `gbre github job check` — run one GitHub job by id.
+- `gbre github job JOB` — run one GitHub job by id.
 
 Install `act` and authenticate with GitHub CLI (`gh auth login`) for OAuth-backed
 API access. An explicit `--token` or `GITHUB_TOKEN` can be used instead.
@@ -144,7 +151,8 @@ OAuth setup, runner installation, synchronization, and cleanup behavior.
 ## Registering runners for any Forgejo repository
 
 `gbre register` creates a runner on any Forgejo instance through the Forgejo HTTP API and
-stores its `uuid` and `token` in a per-target file under `~/.local/share/gbre/targets/`.
+stores its `uuid` and `token` in a per-target file under
+`${GBRE_HOME:-~/.config/gbre}/targets/`.
 The scope decides which jobs the runner receives:
 
 - `--scope user` — every repository owned by the token's user.
