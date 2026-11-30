@@ -46,6 +46,7 @@ gbre_github_target_names() {
     content="$(gbre_read_target "$name")"
     [ "$(gbre_target_field "$content" provider)" = "github" ] && printf '%s\n' "$name"
   done < <(gbre_list_targets)
+  return 0
 }
 
 gbre_github_runner_dir() {
@@ -61,6 +62,14 @@ gbre_github_runner_arch() {
   esac
 }
 
+gbre_github_runner_asset_url() {
+  local arch="$1"
+  local release_json="$2"
+  jq -r --arg arch "$arch" \
+    '.assets[] | select(.name | test("^actions-runner-linux-" + $arch + ".*\\.tar\\.gz$")) | .browser_download_url' \
+    <<< "$release_json" | head -n1
+}
+
 gbre_github_install_runner() {
   local target="$1"
   local runner_dir release_json download_url
@@ -68,9 +77,7 @@ gbre_github_install_runner() {
   mkdir -p "$runner_dir"
   release_json="$(curl -fsSL -H 'Accept: application/vnd.github+json' \
     https://api.github.com/repos/actions/runner/releases/latest)" || return 1
-  download_url="$(jq -r --arg arch "$(gbre_github_runner_arch)" \
-    '.assets[] | select(.name | test("actions-runner-linux-" + $arch + "\\.tar\\.gz$")) | .browser_download_url' \
-    <<< "$release_json" | head -n1)"
+  download_url="$(gbre_github_runner_asset_url "$(gbre_github_runner_arch)" "$release_json")"
   [ -n "$download_url" ] || { echo "gbre: no GitHub runner release for this architecture" >&2; return 1; }
   local archive
   archive="$(mktemp)"
@@ -103,7 +110,7 @@ gbre_github_prepare_runner() {
 
 gbre_github_runner_process() {
   local target="$1"
-  (cd "$(gbre_github_runner_dir "$target")" && ./run.sh)
+  (cd "$(gbre_github_runner_dir "$target")" && GIT_CONFIG_GLOBAL=/dev/null ./run.sh)
 }
 
 gbre_github_start_runner() {
