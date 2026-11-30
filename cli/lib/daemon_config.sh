@@ -60,6 +60,7 @@ gbre_forgejo_target_names() {
     provider="$(gbre_target_field "$content" provider)"
     [ "$provider" != "github" ] && printf '%s\n' "$name"
   done < <(gbre_list_targets)
+  return 0
 }
 
 gbre_generate_daemon_config() {
