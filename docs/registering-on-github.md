@@ -3,6 +3,8 @@
 `gbre` supports personal GitHub accounts in addition to Forgejo. GitHub does not
 provide a personal-account-wide runner scope, so `gbre` enumerates repositories
 owned by the authenticated user and manages one repository runner for each.
+The current implementation does not provide a single-repository GitHub
+registration command.
 
 ## Prerequisites
 
@@ -68,7 +70,7 @@ Run GitHub workflows locally without contacting GitHub's runner service:
 ```bash
 gbre github list
 gbre github run
-gbre github job check
+gbre github job JOB
 ```
 
 Local execution reads `.github/workflows/` and uses `act` with the configured
@@ -81,6 +83,7 @@ gbre list-targets
 gbre remove-target my-account--repository
 ```
 
-Target files contain registration credentials and are stored with mode `600`.
+Target files contain registration credentials and are stored with mode `600`
+under `${GBRE_HOME:-~/.config/gbre}/targets/`.
 Do not copy or publish them. Re-register targets after rotating the GitHub token
 or when GitHub registration tokens expire.

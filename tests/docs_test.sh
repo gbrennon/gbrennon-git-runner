@@ -5,7 +5,7 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 failures=0
 
 assert_file_contains() {
-  if grep -q "$2" "$repo_root/$1"; then
+  if grep -q -- "$2" "$repo_root/$1"; then
     echo "PASS: $3"
   else
     echo "FAIL: $3"
@@ -40,9 +40,14 @@ main() {
   assert_file_contains docs/using-codeberg-runner.md 'gbre register' "usage guide uses register"
   assert_file_contains README.md 'gbre github run' "README documents GitHub workflow execution"
   assert_file_contains README.md 'register-all-repos github' "README documents GitHub registration"
+  assert_file_contains README.md 'cli-reference.md' "README links CLI reference"
+  assert_file_exists docs/cli-reference.md "CLI reference exists"
+  assert_file_contains docs/cli-reference.md 'GBRE_GITHUB_REPO_MAX_AGE_YEARS' "CLI reference documents GitHub age filter"
+  assert_file_contains docs/cli-reference.md '--dry-run' "CLI reference documents gc dry run"
   assert_file_exists docs/registering-on-github.md "GitHub registration guide exists"
   assert_file_contains docs/registering-on-github.md 'GBRE_GITHUB_SYNC_INTERVAL' "GitHub guide documents repository sync"
   assert_file_contains docs/registering-on-github.md 'GBRE_GITHUB_REPO_MAX_AGE_YEARS' "GitHub guide documents repository age filter"
+  assert_file_contains docs/registering-on-github.md '~/.config/gbre' "GitHub guide documents the target directory"
 
   if [ "$failures" -eq 0 ]; then
     echo "All tests passed"
